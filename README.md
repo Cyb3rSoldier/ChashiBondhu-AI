@@ -1,4 +1,4 @@
-# ChashiBondhu AI
+# ChashiBondhu AI (চাষীবন্ধু)
 
 A climate-aware, demand-linked agricultural decision-support platform for farmers across Bangladesh (8 divisions, 64 districts, upazila-level locations).
 
@@ -6,8 +6,8 @@ ChashiBondhu AI started as a direct marketplace that connects farmers, customers
 
 > **Competition:** Cloud Camp BD AI Builders Congress. Domain: AgriSphere AI. Challenge: FarmMarket (fair-price market access and demand matching).
 >
-> **Live demo:** `https://chashibondhu-ai-5y1e.onrender.com` | 
-**Demo video:** `https://youtu.be/gBoiKEE6Q7s?si=BwNOzzv6k2BC3EBj`
+> **Live demo:** https://chashibondhu-ai-5y1e.onrender.com/
+> **Demo video:** https://youtu.be/gBoiKEE6Q7s?si=BwNOzzv6k2BC3EBj
 
 ---
 
@@ -20,7 +20,7 @@ Farmers struggle to choose crops under changing climate and to find fair, reliab
 Connect **what a farmer can grow** with **what buyers want**.
 
 - **Verified, explainable advice.** Every suitability result shows the value, the requirement, the source and the data type. Climate figures are historical averages, never forecasts.
-- **Honest AI.** Assistants answer only from retrieved, cited material. When the data is missing, the system says "unknown" instead of guessing, and it never prescribes doses, fertilizers or pesticides.
+- **Honest AI.** Assistants answer only from retrieved, cited material. When data is missing the system says "unknown" instead of guessing, and it never prescribes doses, fertilizers or pesticides.
 - **Built for Bangladesh.** Bangla and English interface, Banglish search for places, local land units (bigha, kani, decimal) and offline drafts for weak connections.
 - **Interest is not an order.** Buyer matches are potential opportunities until the buyer confirms.
 
@@ -29,7 +29,7 @@ Connect **what a farmer can grow** with **what buyers want**.
 ## Features
 
 ### Crop planning
-- **Suitability engine** (`crop_planning/`): a rule engine that checks temperature, soil pH, season and BARC upazila-level crop zoning. It returns *suitable*, *marginal*, *not suitable* or *unknown*, with the evidence for each factor.
+- **Suitability engine** (`src/chashibondhu/crop_planning/`): a rule engine that checks temperature, soil pH, season and BARC upazila-level crop zoning. It returns *suitable*, *marginal*, *not suitable* or *unknown*, with the evidence for each factor.
 - Local expert zoning (BARC) takes priority over global estimates (SoilGrids). Market demand is deliberately kept out of the suitability verdict.
 - Only rows marked **verified** in the reference tables are used (see [Data policy](#data-policy)).
 
@@ -43,7 +43,7 @@ Connect **what a farmer can grow** with **what buyers want**.
 - Matches move through stages: potential match, interest, awaiting harvest, quantity confirmed, available to order, converted.
 
 ### Prices
-- Price page showing minimum, maximum and average by market, with date and source. It needs real price rows loaded into `market_prices`.
+- Price page showing minimum, maximum and average by market, with date and source. It needs real price rows loaded into the `market_prices` table.
 
 ### AI assistants
 | Assistant | What it does | Safeguards |
@@ -63,6 +63,24 @@ Phone and email accounts, password reset, hashed passwords, rate limiting, sessi
 
 ---
 
+## Where things are
+
+| What | Where |
+|---|---|
+| **Website pages (frontend)** | `src/chashibondhu/web/templates/` (server-rendered Jinja2 HTML) and `src/chashibondhu/web/static/` (CSS, JS, service worker, images). There is no separate JavaScript framework app |
+| **Backend entry point** | `src/chashibondhu/api/main.py` (FastAPI). It also mounts the website through `web/app.py` |
+| **Backend logic** | `src/chashibondhu/web/`: `routes_*.py` (pages and endpoints), `repo_*.py` (database queries), `db.py` (connection), auth and security helpers |
+| **Database schema** | `supabase/migrations/001_init.sql` to `012_ai_chat_history.sql` (PostgreSQL on Supabase, about 33 tables) |
+| **AI assistants** | `src/chashibondhu/assistant/` (LLM providers, retrieval, vision, guards) plus `web/drkrishi_tools.py` and `web/shop_assistant.py` |
+| **Crop suitability engine** | `src/chashibondhu/crop_planning/` |
+| **Verified reference knowledge** | `data/reference/*.csv` (in Git) |
+| **Raw and processed data** | `data/raw`, `data/interim`, `data/processed` (not in Git) |
+| **Pipeline scripts** | `scripts/` (about 30 runnable scripts) and `src/chashibondhu/data_pipeline/` |
+| **Trained ML models** | None yet. `models/` only holds `.gitkeep` |
+| **Tests** | `tests/` (39 files) |
+
+---
+
 ## Project status
 
 Status levels: Proposed, In development, Implemented, Tested, Deployed, Validated in real-world use.
@@ -74,8 +92,9 @@ Status levels: Proposed, In development, Implemented, Tested, Deployed, Validate
 | Marketplace and farmer tools | Implemented | |
 | Pre-harvest matching | Implemented | |
 | Price view | Implemented, needs data | No ingestion script for DAM or WFP prices yet |
-| Fosholi, Dr. Krishi, photo, shop assistants | Implemented | Fosholi needs a locally built handbook index |
+| Fosholi, Dr. Krishi, photo and shop assistants | Implemented | Fosholi needs a locally built handbook index |
 | Admin panel | Implemented | |
+| Deployment | Deployed (free tier) | Render web service plus Supabase database |
 | Trained ML models (XGBoost / CatBoost + SHAP) | Proposed | `models/` is empty |
 | Price forecasting | Proposed | |
 | Surplus Produce Rescue | Proposed | Only a `discount_price` field exists so far |
@@ -83,12 +102,6 @@ Status levels: Proposed, In development, Implemented, Tested, Deployed, Validate
 | Weather alerts | Proposed | |
 | Voice input | Proposed | Only if it can be made reliable |
 
-**Known limitations**
-- Only part of the crop-requirement and calendar data is verified, so the engine often answers "unknown". All 10 catalogue crops are still marked *draft*.
-- Climate values are regional estimates from a coarse grid, not field or station measurements.
-- Raw datasets, the handbook index and trained models are not in the repository.
-
----
 
 ## Crop catalogue
 
@@ -111,6 +124,7 @@ First ML targets: maize, potato, tomato, mustard, Aman rice.
 | External APIs | NASA POWER, CHIRPS, SoilGrids, Open-Meteo |
 | Images | Pillow |
 | Testing | pytest |
+| Hosting | Render (web service), Supabase (database) |
 
 ---
 
@@ -128,7 +142,7 @@ First ML targets: maize, potato, tomato, mustard, Aman rice.
 | Ministry of Land | Land-unit conversions |
 | Mendeley potato leaf dataset (CC BY 4.0) | Evaluating the photo helper |
 
-Every dataset is recorded in [`docs/dataset_register.csv`](docs/dataset_register.csv) with its source, link, license, coverage and limitations.
+Every dataset is recorded in [`docs/dataset_register.csv`](docs/dataset_register.csv) and `data/reference/sources.csv` with its source, license, coverage and limitations.
 
 ---
 
@@ -144,12 +158,12 @@ docs/                dataset register, design notes, decision records
 notebooks/           exploration (climate data preparation)
 scripts/             runnable pipeline entry points
 src/chashibondhu/
-  api/               FastAPI app and JSON API
-  web/               website routes, templates, repositories
+  api/               FastAPI app and JSON API (entry point: main.py)
+  web/               website routes, templates, static files, repositories
   assistant/         LLM providers, retrieval, guards, vision
   crop_planning/     rule engine and reference loaders
   data_pipeline/     data builders
-  common/            shared helpers
+  common/ reference/ shared helpers and loaders
   marketplace/ surplus/ weather/   placeholders for upcoming modules
 supabase/migrations/ database schema (001 to 012)
 models/              trained models (not in Git)
@@ -166,13 +180,14 @@ tests/               automated tests
 python -m venv .venv
 # Windows: .venv\Scripts\activate    Mac/Linux: source .venv/bin/activate
 pip install -r requirements.txt
+pip install "psycopg[binary]" psycopg_pool     # needed by the code, not yet listed in requirements.txt
 ```
 
-The data-pipeline packages (GeoPandas, rasterio, pyarrow) are large. If you only want to run the website, install the web packages and add `psycopg[binary]` and `psycopg_pool`.
+The data-pipeline packages (GeoPandas, rasterio, pyarrow, sentence-transformers) are large. To run only the website, install the lighter set listed in [Deployment](#deployment).
 
 ### 2. Configure
 
-Copy `.env.example` to `.env` and fill in the values. The code reads these variables:
+Copy `.env.example` to `.env` and fill in the values the code actually reads (the example file still shows old MySQL variables):
 
 | Variable | Purpose |
 |---|---|
@@ -181,9 +196,10 @@ Copy `.env.example` to `.env` and fill in the values. The code reads these varia
 | `WEB_COOKIE_SECURE` | Set to `1` only when the site runs over https |
 | `GROQ_API_KEY`, `GROQ_MODEL`, `GROQ_VISION_MODEL` | Primary LLM and vision model |
 | `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMMA_MODEL`, `GEMMA_VISION_MODEL` | Fallback models |
-| `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `LLM_FALLBACK` | Optional generic provider settings |
+| `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `LLM_FALLBACK` | Optional generic OpenAI-compatible provider |
 | `CHASHIBONDHU_API_KEY` | Optional key protecting the AI endpoints |
 | `RAG_INDEX_DIR` | Location of the handbook index for Fosholi |
+| `FOSHOLI_REASONING`, `CHASHIBONDHU_ALLOW_DRAFT_PROBLEMS`, `CHASHIBONDHU_ROOT`, `CB_DELIVERY_FEE` | Optional tuning and paths |
 
 Never commit `.env`.
 
@@ -203,13 +219,50 @@ The website is mounted onto the API app, so there is one entry point:
 uvicorn chashibondhu.api.main:app --app-dir src --reload
 ```
 
-Open `http://127.0.0.1:8000`.
+Open `http://127.0.0.1:8000`. API documentation is at `/docs`.
 
 ### 5. Test
 
 ```bash
 pytest
 ```
+
+---
+
+## Deployment
+
+The live demo runs on **Render** (web service) with **Supabase** (database).
+
+**Render settings**
+- Build command: `pip install -r requirements-web.txt`
+- Start command: `uvicorn chashibondhu.api.main:app --app-dir src --host 0.0.0.0 --port $PORT`
+- Environment: add every variable from the table above in the Render dashboard.
+
+**Use a lighter requirements file for hosting.** The data-pipeline packages do not fit a 512 MB free instance. Create `requirements-web.txt` with, for example:
+
+```
+fastapi
+uvicorn
+pydantic
+jinja2
+itsdangerous
+python-multipart
+python-dotenv
+requests
+pillow
+numpy
+pandas
+rank-bm25
+psycopg[binary]
+psycopg_pool
+```
+
+Add `pymupdf` and `bijoy2unicode` only if the web code needs them. `sentence-transformers` is optional: without it the handbook assistant can still use keyword search.
+
+**Free-tier behaviour to expect**
+- A Render free service spins down after 15 minutes without traffic and shows a loading page for about a minute while it wakes up. A free uptime monitor that calls `/api/health` every 5-10 minutes keeps it awake, or use a paid instance for demos.
+- The disk is ephemeral. Do not rely on `data/uploads/` for listing images in production. Save uploads to Supabase Storage and keep the image URL in the database.
+- Free Supabase projects can pause after a period of inactivity. Check the dashboard before a demo.
 
 ---
 
@@ -254,18 +307,5 @@ python scripts/build_rag_index.py
 - **No forecasts from history:** climate values are labelled as historical.
 - **Privacy:** photos have EXIF and GPS removed, and secrets and reset tokens are not logged.
 - **Human control:** matches are interest only, the shop assistant never orders, and draft knowledge never reaches users.
-
----
-
-## Roadmap
-
-1. Load real market prices (DAM / WFP) and add fair-price bands.
-2. Surplus Produce Rescue: alerts, optional discount, quantity sold after alert.
-3. Verify more crop-requirement and calendar rows, starting with the five ML crops.
-4. Rank suitable crops by buyer demand and price.
-5. Price forecasting baseline, then trained yield models with SHAP explanations.
-6. SMS and push notifications, planting-window charts, weather alerts.
-7. Publish evaluation results for the assistants and the potato photo helper.
-8. Field validation against BMD station data and a pilot with farmers and agriculture officers.
 
 ---
